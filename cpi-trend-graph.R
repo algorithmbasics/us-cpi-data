@@ -9,20 +9,14 @@ cpi_data <- read.table(cpi_file_url, header = TRUE, sep = "|")
 
 cpi_data[cpi_data == 0] <- NA
 
-# compute yearly means
-
-cpi_yearly_means <-
-  cpi_data %>%
-  group_by(YEAR) %>%
-  summarise(mean_yearly_cpi = mean(CPI_ANN, na.rm=TRUE))
-
 # ggplot - cpi trend over time
 
-cpi_yearly_means %>%
+cpi_data %>%
+  filter(toupper(REGION) == "ALL") %>%
   ggplot(
     aes(
       x = YEAR,
-      y = mean_yearly_cpi
+      y = CPI_ANN
     )
   ) +
   geom_point() +
@@ -32,14 +26,14 @@ cpi_yearly_means %>%
     x = "Year",
     y = "Average Annual CPI",
     title = "CPI over time",
-    subtitle = paste(min(cpi_yearly_means$YEAR),
+    subtitle = paste(min(cpi_data$YEAR),
                      "to",
-                     max(cpi_yearly_means$YEAR)),
+                     max(cpi_data$YEAR)),
     caption = "Data source: https://www.bls.gov"
   ) +
   geom_hline(yintercept = 100,
              linetype="dashed",
              color = "red") +
-  geom_text(x = max(cpi_yearly_means$YEAR) - 5,
+  geom_text(x = max(cpi_data$YEAR) - 5,
             y = 110,
             label = "Base = 100, Base period = 1982-84")
